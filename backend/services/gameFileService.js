@@ -3,9 +3,9 @@ const fs = require("fs/promises");
 const path = require("path");
 const { randomUUID } = require("crypto");
 
-const GENERATED_GAMES_DIR = path.resolve(
+const generatedGamesPath = path.join(
     __dirname,
-    "../../frontend/generated-games"
+    "generated-games"
 );
 
 const saveGeneratedGame = async (generatedCode) => {
