@@ -7,3 +7,4 @@ node_modules/
 backend/node_modules/
 frontend/generated-games/*
 !frontend/generated-games/.gitkeep
+gameforge_db_backup.sql
