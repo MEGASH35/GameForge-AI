@@ -3,35 +3,43 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <meta name="description"
+          content="GameForge AI generated game sandbox">
+
     <title>GameForge AI - Game Sandbox</title>
 
     <!-- CONTENT SECURITY POLICY -->
-
     <meta http-equiv="Content-Security-Policy"
         content="
         default-src 'none';
-        script-src 'self' https://cdnjs.cloudflare.com http://localhost:5000 http://127.0.0.1:5000;
+        script-src 'self' 'unsafe-inline'
+            https://cdnjs.cloudflare.com
+            https://gameforge-ai-oc08.onrender.com
+            http://localhost:5000
+            http://127.0.0.1:5000;
         style-src 'self' 'unsafe-inline';
-        img-src 'self' data: blob: http://localhost:5000 http://127.0.0.1:5000;
+        img-src 'self' data: blob:
+            https://gameforge-ai-oc08.onrender.com
+            http://localhost:5000
+            http://127.0.0.1:5000;
         font-src 'self' data:;
-        connect-src 'none';
-        media-src 'none';
+        connect-src
+            https://gameforge-ai-oc08.onrender.com
+            http://localhost:5000
+            http://127.0.0.1:5000;
+        media-src 'self' data: blob:;
         worker-src blob:;
         object-src 'none';
         base-uri 'none';
         form-action 'none';
         ">
 
-    <!-- STYLES -->
-
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -54,8 +62,6 @@
             padding: 15px;
         }
 
-        /* GAME HEADER */
-
         .game-header {
             text-align: center;
             margin-bottom: 15px;
@@ -72,67 +78,43 @@
             font-size: 14px;
         }
 
-        /* GAME CONTAINER */
-
         #game-container {
             position: relative;
-
             width: min(800px, 100%);
             aspect-ratio: 4 / 3;
-
             min-height: 300px;
-
             background: #15152b;
-
             border: 2px solid #00d9ff;
             border-radius: 14px;
-
             overflow: hidden;
-
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
-        /* PHASER CANVAS */
-
         #game-container canvas {
             display: block;
-
             max-width: 100%;
             max-height: 100%;
-
             outline: none;
-
             touch-action: none;
         }
 
-        /* ERROR MESSAGE */
-
         #error-message {
             display: none;
-
             width: min(800px, 100%);
-
             margin-top: 15px;
             padding: 15px;
-
             color: #ff6b81;
             background: #351b2b;
-
             border: 1px solid #ff4757;
             border-radius: 8px;
-
             text-align: center;
             line-height: 1.6;
-
             overflow-wrap: anywhere;
         }
 
-        /* RESPONSIVE DESIGN */
-
         @media (max-width: 600px) {
-
             body {
                 padding: 10px;
             }
@@ -144,52 +126,35 @@
             #game-container {
                 min-height: 250px;
             }
-
         }
-
     </style>
-
 </head>
 
 <body>
 
-    <!-- GAME HEADER -->
-
     <div class="game-header">
-
         <h2>GameForge AI</h2>
 
         <p>
             Your AI-generated game is ready! Enjoy playing.
         </p>
-
     </div>
-
-    <!-- PHASER GAME CONTAINER -->
 
     <div id="game-container"
          tabindex="0"
          aria-label="Generated game area">
     </div>
 
-    <!-- ERROR MESSAGE -->
+    <div id="error-message" role="alert"></div>
 
-    <div id="error-message"
-         role="alert">
-    </div>
-
-    <!-- PHASER 3 LIBRARY -->
-
+    <!-- PHASER 3 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
 
     <!-- GAME ENGINE -->
-
     <script src="games/engine/gameEngine.js"></script>
 
-    <!-- GAME SANDBOX -->
-
+    <!-- DYNAMIC GAME LOADER -->
     <script src="js/gameSandbox.js"></script>
 
 </body>
-
 </html>
