@@ -52,8 +52,6 @@
             line-height: 1.5;
         }
 
-        /* INPUT FIELDS */
-
         input {
             display: block;
             width: 100%;
@@ -75,8 +73,6 @@
             border-color: #8294ff;
             box-shadow: 0 0 10px #8294ff33;
         }
-
-        /* LOGIN BUTTON */
 
         button {
             width: 100%;
@@ -103,15 +99,11 @@
             cursor: not-allowed;
         }
 
-        /* DIVIDER */
-
         .divider {
             text-align: center;
             margin: 20px 0;
             color: #9ca6c8;
         }
-
-        /* GOOGLE LOGIN */
 
         .google-container {
             display: flex;
@@ -120,16 +112,12 @@
             min-height: 44px;
         }
 
-        /* MESSAGE */
-
         #message {
             margin-top: 15px;
             text-align: center;
             font-size: 14px;
             line-height: 1.5;
         }
-
-        /* REGISTER LINK */
 
         .register-link {
             text-align: center;
@@ -143,7 +131,6 @@
             text-decoration: none;
             font-weight: bold;
             margin-left: 4px;
-            transition: 0.3s;
         }
 
         .register-link a:hover {
@@ -156,7 +143,6 @@
                 padding: 25px;
             }
         }
-
     </style>
 </head>
 
@@ -170,8 +156,7 @@
             Welcome back! Login to continue.
         </p>
 
-
-        <!-- NORMAL EMAIL LOGIN -->
+        <!-- EMAIL LOGIN -->
 
         <form id="loginForm">
 
@@ -201,14 +186,11 @@
 
         </form>
 
-
         <div id="message" role="status" aria-live="polite"></div>
-
 
         <div class="divider">
             OR
         </div>
-
 
         <!-- GOOGLE LOGIN -->
 
@@ -233,8 +215,7 @@
 
         </div>
 
-
-        <!-- CREATE ACCOUNT -->
+        <!-- REGISTER LINK -->
 
         <div class="register-link">
 
@@ -248,8 +229,25 @@
 
     </div>
 
-
     <script>
+
+        // =====================================
+        // 1. BACKEND URL CONFIGURATION
+        // =====================================
+
+        const API_BASE_URL =
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://gameforge-ai-oc08.onrender.com";
+
+
+        console.log("GameForge API:", API_BASE_URL);
+
+
+        // =====================================
+        // 2. DOM ELEMENTS
+        // =====================================
 
         const loginForm = document.getElementById("loginForm");
 
@@ -259,7 +257,7 @@
 
 
         // =====================================
-        // DISPLAY MESSAGE
+        // 3. DISPLAY MESSAGE
         // =====================================
 
         function showMessage(text, color) {
@@ -271,7 +269,30 @@
 
 
         // =====================================
-        // NORMAL EMAIL AND PASSWORD LOGIN
+        // 4. SAVE LOGIN INFORMATION
+        // =====================================
+
+        function saveLoginData(data) {
+
+            if (!data.token || !data.user) {
+                throw new Error("Invalid login response from server.");
+            }
+
+            localStorage.setItem(
+                "gameforgeToken",
+                data.token
+            );
+
+            localStorage.setItem(
+                "gameforgeUser",
+                JSON.stringify(data.user)
+            );
+
+        }
+
+
+        // =====================================
+        // 5. EMAIL AND PASSWORD LOGIN
         // =====================================
 
         loginForm.addEventListener("submit", async (event) => {
@@ -286,12 +307,12 @@
 
             loginBtn.textContent = "Logging in...";
 
-            showMessage("", "#ffffff");
+            showMessage("Connecting to GameForge AI...", "#8294ff");
 
             try {
 
                 const response = await fetch(
-                    "http://localhost:5000/api/auth/login",
+                    `${API_BASE_URL}/api/auth/login`,
                     {
                         method: "POST",
 
@@ -316,38 +337,23 @@
 
                 }
 
-                // SAVE JWT TOKEN
-
-                localStorage.setItem(
-                    "gameforgeToken",
-                    data.token
-                );
-
-                // SAVE USER INFORMATION
-
-                localStorage.setItem(
-                    "gameforgeUser",
-                    JSON.stringify(data.user)
-                );
+                saveLoginData(data);
 
                 showMessage(
                     "Login successful! Redirecting...",
                     "#65e6a5"
                 );
 
-                setTimeout(() => {
-
-                    window.location.href = "./index.html";
-
-                }, 1000);
-
+                window.location.href = "./index.html";
 
             } catch (error) {
 
                 console.error("Login error:", error);
 
                 showMessage(
-                    error.message || "Unable to connect to server.",
+                    error.message === "Failed to fetch"
+                        ? "Unable to connect to server. Please check your internet connection."
+                        : error.message,
                     "#ff7777"
                 );
 
@@ -363,10 +369,21 @@
 
 
         // =====================================
-        // GOOGLE LOGIN
+        // 6. GOOGLE LOGIN
         // =====================================
 
         async function handleGoogleLogin(response) {
+
+            if (!response || !response.credential) {
+
+                showMessage(
+                    "Google authentication failed.",
+                    "#ff7777"
+                );
+
+                return;
+
+            }
 
             showMessage(
                 "Verifying Google account...",
@@ -376,7 +393,7 @@
             try {
 
                 const result = await fetch(
-                    "http://localhost:5000/api/auth/google",
+                    `${API_BASE_URL}/api/auth/google`,
                     {
                         method: "POST",
 
@@ -400,38 +417,23 @@
 
                 }
 
-                // SAVE JWT TOKEN
-
-                localStorage.setItem(
-                    "gameforgeToken",
-                    data.token
-                );
-
-                // SAVE USER INFORMATION
-
-                localStorage.setItem(
-                    "gameforgeUser",
-                    JSON.stringify(data.user)
-                );
+                saveLoginData(data);
 
                 showMessage(
                     "Google login successful! Redirecting...",
                     "#65e6a5"
                 );
 
-                setTimeout(() => {
-
-                    window.location.href = "./index.html";
-
-                }, 1000);
-
+                window.location.href = "./index.html";
 
             } catch (error) {
 
                 console.error("Google login error:", error);
 
                 showMessage(
-                    error.message || "Google authentication failed.",
+                    error.message === "Failed to fetch"
+                        ? "Unable to connect to server. Please try again."
+                        : error.message,
                     "#ff7777"
                 );
 
@@ -441,7 +443,7 @@
 
 
         // =====================================
-        // CREATE ACCOUNT NAVIGATION
+        // 7. REGISTER NAVIGATION
         // =====================================
 
         document.getElementById("registerLink")
@@ -457,4 +459,5 @@
     </script>
 
 </body>
+
 </html>
