@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GameForge AI - Create and play AI-generated games.">
+
+    <title>GameForge AI | Create Your Own Games</title>
+
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">🎮</span>
+            <h2>GameForge <span>AI</span></h2>
+        </div>
+
+        <a href="#create" class="new-project">+ New Project</a>
+
+        <nav>
+            <a href="index.html" class="active">🏠 Home</a>
+            <a href="#create">✨ Create Game</a>
+            <a href="#generated-games">🕹️ My Generated Games</a>
+            <a href="learn.html">📚 Learn More</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p class="version">GameForge AI v1.0</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVIGATION -->
+        <header class="topbar">
+
+            <div class="search-box">
+                <span>🔍</span>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search games..."
+                    aria-label="Search games">
+            </div>
+
+            <!-- USER PROFILE -->
+            <div class="profile">
+
+               <button
+      class="upgrade"
+     type="button"
+     onclick="window.location.href='upgrade.html'">
+     ⭐ Upgrade
+             </button>
+
+                <span id="profileName">User</span>
+
+                <div class="avatar" id="userAvatar">U</div>
+
+                <button id="logoutBtn" type="button">
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="create">
+
+            <div class="hero-label">
+                ✦ AI POWERED GAME CREATOR
+            </div>
+
+            <h1>
+                If You Can Imagine It,<br>
+                <span>You Can Play It.</span>
+            </h1>
+
+            <p>
+                Transform your imagination into playable games.
+                Describe your idea and let Artificial Intelligence
+                generate your own unique game.
+            </p>
+
+
+            <!-- GAME PROMPT -->
+            <div class="prompt-container">
+
+                <textarea
+                    id="gamePrompt"
+                    maxlength="2000"
+                    placeholder="Describe your dream game... Example: Create a 2D space adventure where a spaceship collects coins, avoids enemies and fights a boss."></textarea>
+
+                <div class="prompt-footer">
+
+                    <div class="prompt-options">
+
+                        <select id="gameType">
+                            <option value="2D">🎮 2D Game</option>
+                            <option value="platformer">Platformer</option>
+                            <option value="puzzle">Puzzle</option>
+                            <option value="action">Action</option>
+                            <option value="adventure">Adventure</option>
+                        </select>
+
+                        <select id="difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+
+                    </div>
+
+                    <button id="generateBtn" type="button">
+                        ✨ Generate Game
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p class="prompt-hint">
+                ✨ No coding required. Just describe your dream game.
+            </p>
+
+            <div
+                id="generationStatus"
+                role="status"
+                aria-live="polite">
+            </div>
+
+        </section>
+
+
+        <!-- MY GENERATED GAMES -->
+        <section
+            class="generated-games-section"
+            id="generated-games">
+
+            <div class="section-heading">
+
+                <h2>My Generated Games</h2>
+
+                <p>
+                    Your AI-created games will appear here.
+                </p>
+
+            </div>
+
+            <div
+                class="generated-games-grid"
+                id="generatedGamesContainer">
+
+                <p class="empty-games">
+                    No generated games yet. Create your first game!
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="how-section">
+
+            <div class="section-heading">
+
+                <h2>How GameForge AI Works</h2>
+
+                <p>
+                    Create your own game in four simple steps.
+                </p>
+
+            </div>
+
+            <div class="how-grid">
+
+                <div class="how-card">
+                    <span>01</span>
+                    <h3>Describe</h3>
+                    <p>
+                        Enter your dream game idea using
+                        a simple prompt.
+                    </p>
+                </div>
+
+                <div class="how-card">
+                    <span>02</span>
+                    <h3>AI Understands</h3>
+                    <p>
+                        Gemini understands your game idea
+                        and requirements.
+                    </p>
+                </div>
+
+                <div class="how-card">
+                    <span>03</span>
+                    <h3>Generate</h3>
+                    <p>
+                        Gemini generates actual Phaser
+                        JavaScript gameplay code.
+                    </p>
+                </div>
+
+                <div class="how-card">
+                    <span>04</span>
+                    <h3>Play</h3>
+                    <p>
+                        Save your generated game and
+                        play it in the sandbox.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CALL TO ACTION -->
+        <section class="home-cta">
+
+            <h2>Your Imagination. Your Game.</h2>
+
+            <p>
+                Start creating amazing 2D games with GameForge AI.
+            </p>
+
+            <a href="#create">
+                Create Your First Game →
+            </a>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            GameForge AI © 2026 | Create. Play. Imagine.
+        </footer>
+
+    </main>
+
+
+    <!-- GAMEFORGE JAVASCRIPT -->
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>

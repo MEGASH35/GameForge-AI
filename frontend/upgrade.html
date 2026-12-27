@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Explore GameForge AI subscription plans.">
+
+    <title>Upgrade | GameForge AI</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #101020;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .upgrade-container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 25px;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 65px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #a78bfa;
+        }
+
+        .back-link {
+            color: #c4b5fd;
+            text-decoration: none;
+        }
+
+        .upgrade-hero {
+            text-align: center;
+            margin-bottom: 55px;
+        }
+
+        .upgrade-hero .tag {
+            color: #a78bfa;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .upgrade-hero h1 {
+            font-size: 44px;
+            margin: 18px 0;
+        }
+
+        .upgrade-hero h1 span {
+            color: #a78bfa;
+        }
+
+        .upgrade-hero p {
+            color: #aaaac0;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .plans {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .plan-card {
+            background: #1b1b32;
+            border: 1px solid #33334d;
+            border-radius: 18px;
+            padding: 32px 25px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-7px);
+            border-color: #8b5cf6;
+        }
+
+        .plan-card.popular {
+            border: 2px solid #8b5cf6;
+            position: relative;
+        }
+
+        .popular-label {
+            background: #8b5cf6;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .plan-name {
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .plan-description {
+            color: #aaaac0;
+            font-size: 14px;
+            min-height: 42px;
+        }
+
+        .plan-price {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        .plan-price span {
+            font-size: 14px;
+            color: #aaaac0;
+            font-weight: normal;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 30px;
+            flex: 1;
+        }
+
+        .plan-features li {
+            padding: 12px 0;
+            border-bottom: 1px solid #33334d;
+            color: #d1d1e0;
+            font-size: 14px;
+        }
+
+        .plan-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #33334d;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .plan-button:hover {
+            background: #4b4b70;
+        }
+
+        .popular .plan-button {
+            background: #8b5cf6;
+        }
+
+        .popular .plan-button:hover {
+            background: #7c3aed;
+        }
+
+        .premium .plan-button {
+            background: #d97706;
+        }
+
+        .premium .plan-button:hover {
+            background: #b45309;
+        }
+
+        .upgrade-note {
+            text-align: center;
+            color: #88889f;
+            margin-top: 45px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px 10px;
+            color: #88889f;
+        }
+
+        @media (max-width: 850px) {
+            .plans {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: auto;
+            }
+
+            .upgrade-hero h1 {
+                font-size: 32px;
+            }
+
+            .upgrade-header {
+                margin-bottom: 45px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="upgrade-container">
+
+        <!-- HEADER -->
+        <header class="upgrade-header">
+
+            <div class="logo">
+                🎮 GameForge <span>AI</span>
+            </div>
+
+            <a href="index.html" class="back-link">
+                ← Back to Home
+            </a>
+
+        </header>
+
+
+        <!-- HERO -->
+        <section class="upgrade-hero">
+
+            <div class="tag">
+                ✦ GAMEFORGE AI PLANS
+            </div>
+
+            <h1>
+                Choose Your <span>Creative Power</span>
+            </h1>
+
+            <p>
+                Explore GameForge AI plans and find the option
+                that suits your game creation needs.
+            </p>
+
+        </section>
+
+
+        <!-- SUBSCRIPTION PLANS -->
+        <section class="plans">
+
+
+            <!-- FREE PLAN -->
+            <div class="plan-card">
+
+                <h2 class="plan-name">Free</h2>
+
+                <p class="plan-description">
+                    Get started with AI game creation.
+                </p>
+
+                <div class="plan-price">
+                    Free
+                </div>
+
+                <ul class="plan-features">
+
+                    <li>✓ AI game generation</li>
+                    <li>✓ Basic 2D game creation</li>
+                    <li>✓ Easy, Medium and Hard difficulty</li>
+                    <li>✓ Play generated games</li>
+                    <li>✓ Save generated games</li>
+
+                </ul>
+
+                <a href="index.html#create" class="plan-button">
+                    Current Free Access
+                </a>
+
+            </div>
+
+
+            <!-- PRO PLAN -->
+            <div class="plan-card popular">
+
+                <div class="popular-label">
+                    MOST POPULAR
+                </div>
+
+                <h2 class="plan-name">Pro</h2>
+
+                <p class="plan-description">
+                    For creators who want more possibilities.
+                </p>
+
+                <div class="plan-price">
+                    Coming Soon
+                </div>
+
+                <ul class="plan-features">
+
+                    <li>✓ Everything in Free</li>
+                    <li>✓ Higher generation limits</li>
+                    <li>✓ More game creation options</li>
+                    <li>✓ Extended game history</li>
+                    <li>✓ Priority generation</li>
+
+                </ul>
+
+                <button
+                    class="plan-button"
+                    type="button"
+                    onclick="showComingSoon('Pro')">
+                    Coming Soon
+                </button>
+
+            </div>
+
+
+            <!-- PREMIUM PLAN -->
+            <div class="plan-card premium">
+
+                <h2 class="plan-name">Premium</h2>
+
+                <p class="plan-description">
+                    For advanced game creators.
+                </p>
+
+                <div class="plan-price">
+                    Coming Soon
+                </div>
+
+                <ul class="plan-features">
+
+                    <li>✓ Everything in Pro</li>
+                    <li>✓ Advanced generation limits</li>
+                    <li>✓ More customization options</li>
+                    <li>✓ Extended game storage</li>
+                    <li>✓ Premium creator features</li>
+
+                </ul>
+
+                <button
+                    class="plan-button"
+                    type="button"
+                    onclick="showComingSoon('Premium')">
+                    Coming Soon
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOTE -->
+        <div class="upgrade-note">
+
+            <p>
+                GameForge AI currently provides Free access.
+                Pro and Premium subscriptions are planned for future releases.
+            </p>
+
+            <p>
+                No payment is collected through this page.
+            </p>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <footer>
+            GameForge AI © 2026 | Create. Play. Imagine.
+        </footer>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        function showComingSoon(plan) {
+
+            alert(
+                plan + " subscription is coming soon!"
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

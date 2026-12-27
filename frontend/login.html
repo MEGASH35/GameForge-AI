@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GameForge AI | Login</title>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #101426;
+            font-family: Arial, sans-serif;
+            color: white;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 390px;
+            max-width: 100%;
+            padding: 35px;
+            background: #1b223b;
+            border-radius: 16px;
+            box-shadow: 0 0 30px #536dfe33;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8294ff;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b8bfd8;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* INPUT FIELDS */
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 16px;
+            background: #101426;
+            border: 1px solid #394365;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input::placeholder {
+            color: #858da8;
+        }
+
+        input:focus {
+            border-color: #8294ff;
+            box-shadow: 0 0 10px #8294ff33;
+        }
+
+        /* LOGIN BUTTON */
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .login-btn {
+            background: #6377ff;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #485ee8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* DIVIDER */
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #9ca6c8;
+        }
+
+        /* GOOGLE LOGIN */
+
+        .google-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            min-height: 44px;
+        }
+
+        /* MESSAGE */
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* REGISTER LINK */
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #b8bfd8;
+            font-size: 15px;
+        }
+
+        .register-link a {
+            color: #8294ff;
+            text-decoration: none;
+            font-weight: bold;
+            margin-left: 4px;
+            transition: 0.3s;
+        }
+
+        .register-link a:hover {
+            color: #a5b4fc;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 450px) {
+            .login-container {
+                padding: 25px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>GameForge AI</h1>
+
+        <p class="subtitle">
+            Welcome back! Login to continue.
+        </p>
+
+
+        <!-- NORMAL EMAIL LOGIN -->
+
+        <form id="loginForm">
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="submit"
+                class="login-btn"
+                id="loginBtn"
+            >
+                Login
+            </button>
+
+        </form>
+
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+
+        <div class="divider">
+            OR
+        </div>
+
+
+        <!-- GOOGLE LOGIN -->
+
+        <div
+            id="g_id_onload"
+            data-client_id="992950128107-og4sg8g4v2pbhvha45pm96led3r2qtmg.apps.googleusercontent.com"
+            data-callback="handleGoogleLogin"
+            data-auto_prompt="false">
+        </div>
+
+        <div class="google-container">
+
+            <div
+                class="g_id_signin"
+                data-type="standard"
+                data-size="large"
+                data-theme="outline"
+                data-text="continue_with"
+                data-shape="rectangular"
+                data-width="320">
+            </div>
+
+        </div>
+
+
+        <!-- CREATE ACCOUNT -->
+
+        <div class="register-link">
+
+            Don't have an account?
+
+            <a href="./register.html" id="registerLink">
+                Create Account
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const loginForm = document.getElementById("loginForm");
+
+        const message = document.getElementById("message");
+
+        const loginBtn = document.getElementById("loginBtn");
+
+
+        // =====================================
+        // DISPLAY MESSAGE
+        // =====================================
+
+        function showMessage(text, color) {
+
+            message.textContent = text;
+            message.style.color = color;
+
+        }
+
+
+        // =====================================
+        // NORMAL EMAIL AND PASSWORD LOGIN
+        // =====================================
+
+        loginForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+
+            const password = document.getElementById("password").value;
+
+            loginBtn.disabled = true;
+
+            loginBtn.textContent = "Logging in...";
+
+            showMessage("", "#ffffff");
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/login",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            email,
+                            password
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+
+                    throw new Error(
+                        data.message || "Login failed."
+                    );
+
+                }
+
+                // SAVE JWT TOKEN
+
+                localStorage.setItem(
+                    "gameforgeToken",
+                    data.token
+                );
+
+                // SAVE USER INFORMATION
+
+                localStorage.setItem(
+                    "gameforgeUser",
+                    JSON.stringify(data.user)
+                );
+
+                showMessage(
+                    "Login successful! Redirecting...",
+                    "#65e6a5"
+                );
+
+                setTimeout(() => {
+
+                    window.location.href = "./index.html";
+
+                }, 1000);
+
+
+            } catch (error) {
+
+                console.error("Login error:", error);
+
+                showMessage(
+                    error.message || "Unable to connect to server.",
+                    "#ff7777"
+                );
+
+            } finally {
+
+                loginBtn.disabled = false;
+
+                loginBtn.textContent = "Login";
+
+            }
+
+        });
+
+
+        // =====================================
+        // GOOGLE LOGIN
+        // =====================================
+
+        async function handleGoogleLogin(response) {
+
+            showMessage(
+                "Verifying Google account...",
+                "#8294ff"
+            );
+
+            try {
+
+                const result = await fetch(
+                    "http://localhost:5000/api/auth/google",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            credential: response.credential
+                        })
+                    }
+                );
+
+                const data = await result.json();
+
+                if (!result.ok || !data.success) {
+
+                    throw new Error(
+                        data.message || "Google login failed."
+                    );
+
+                }
+
+                // SAVE JWT TOKEN
+
+                localStorage.setItem(
+                    "gameforgeToken",
+                    data.token
+                );
+
+                // SAVE USER INFORMATION
+
+                localStorage.setItem(
+                    "gameforgeUser",
+                    JSON.stringify(data.user)
+                );
+
+                showMessage(
+                    "Google login successful! Redirecting...",
+                    "#65e6a5"
+                );
+
+                setTimeout(() => {
+
+                    window.location.href = "./index.html";
+
+                }, 1000);
+
+
+            } catch (error) {
+
+                console.error("Google login error:", error);
+
+                showMessage(
+                    error.message || "Google authentication failed.",
+                    "#ff7777"
+                );
+
+            }
+
+        }
+
+
+        // =====================================
+        // CREATE ACCOUNT NAVIGATION
+        // =====================================
+
+        document.getElementById("registerLink")
+            .addEventListener("click", function(event) {
+
+                event.preventDefault();
+
+                window.location.href = "./register.html";
+
+            });
+
+
+    </script>
+
+</body>
+</html>

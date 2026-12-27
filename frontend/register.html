@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameForge AI | Create Account</title>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #101426;
+            font-family: Arial, sans-serif;
+            color: white;
+            padding: 20px;
+        }
+
+        .register-container {
+            width: 400px;
+            max-width: 100%;
+            padding: 35px;
+            background: #1b223b;
+            border-radius: 16px;
+            box-shadow: 0 0 30px #536dfe33;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8294ff;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b8bfd8;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 16px;
+            background: #101426;
+            border: 1px solid #394365;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #8294ff;
+        }
+
+        input::placeholder {
+            color: #858da8;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .register-btn {
+            background: #6377ff;
+            color: white;
+        }
+
+        .register-btn:hover {
+            background: #485ee8;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #9ca6c8;
+        }
+
+        .google-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #b8bfd8;
+        }
+
+        a {
+            color: #8294ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <h1>GameForge AI</h1>
+
+        <p class="subtitle">
+            Create your account and start building games!
+        </p>
+
+        <!-- NORMAL REGISTRATION -->
+
+        <form id="registerForm">
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter your username"
+                autocomplete="username"
+                maxlength="100"
+                required
+            >
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Create password (minimum 8 characters)"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <button
+                type="submit"
+                class="register-btn"
+                id="registerBtn">
+                Create Account
+            </button>
+
+        </form>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <div class="divider">OR</div>
+
+        <!-- GOOGLE REGISTRATION -->
+
+        <div
+            id="g_id_onload"
+            data-client_id="992950128107-og4sg8g4v2pbhvha45pm96led3r2qtmg.apps.googleusercontent.com"
+            data-callback="handleGoogleRegister"
+            data-auto_prompt="false">
+        </div>
+
+        <div class="google-container">
+            <div
+                class="g_id_signin"
+                data-type="standard"
+                data-size="large"
+                data-theme="outline"
+                data-text="signup_with"
+                data-shape="rectangular">
+            </div>
+        </div>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="./login.html">Login</a>
+        </div>
+
+    </div>
+
+    <script>
+
+        const registerForm = document.getElementById("registerForm");
+        const registerBtn = document.getElementById("registerBtn");
+        const message = document.getElementById("message");
+
+        function showMessage(text, color) {
+            message.textContent = text;
+            message.style.color = color;
+        }
+
+        // NORMAL EMAIL REGISTRATION
+
+        registerForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (!username || !email || password.length < 8) {
+                showMessage("Please enter valid registration details.", "#ff7777");
+                return;
+            }
+
+            registerBtn.disabled = true;
+            registerBtn.textContent = "Creating account...";
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username,
+                            email,
+                            password
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Registration failed.");
+                }
+
+                showMessage(
+                    "Registration successful! Redirecting to login...",
+                    "#65e6a5"
+                );
+
+                setTimeout(() => {
+                    window.location.href = "./login.html";
+                }, 1200);
+
+            } catch (error) {
+
+                showMessage(error.message, "#ff7777");
+
+            } finally {
+
+                registerBtn.disabled = false;
+                registerBtn.textContent = "Create Account";
+
+            }
+
+        });
+
+
+        // GOOGLE REGISTRATION
+        // Uses the same backend Google login endpoint.
+        // The backend should create an account if the Google user is new.
+
+        async function handleGoogleRegister(response) {
+
+            showMessage("Verifying Google account...", "#8294ff");
+
+            try {
+
+                const result = await fetch(
+                    "http://localhost:5000/api/auth/google",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            credential: response.credential
+                        })
+                    }
+                );
+
+                const data = await result.json();
+
+                if (!result.ok || !data.success) {
+                    throw new Error(data.message || "Google registration failed.");
+                }
+
+                localStorage.setItem("gameforgeToken", data.token);
+
+                localStorage.setItem(
+                    "gameforgeUser",
+                    JSON.stringify(data.user)
+                );
+
+                showMessage("Google account ready! Redirecting...", "#65e6a5");
+
+                setTimeout(() => {
+                    window.location.href = "./index.html";
+                }, 1000);
+
+            } catch (error) {
+
+                console.error("Google registration error:", error);
+                showMessage(error.message, "#ff7777");
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

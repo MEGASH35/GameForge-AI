@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Play Game | GameForge AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101426;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: #191f38;
+        }
+
+        header h2 {
+            color: #00e5ff;
+        }
+
+        button {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-btn {
+            background: #303b5c;
+            color: white;
+        }
+
+        .restart-btn {
+            background: #00c8ff;
+            color: #101426;
+        }
+
+        .stop-btn {
+            background: #ff4757;
+            color: white;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #game-title {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        #game-description {
+            color: #b9c3df;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        #game-status {
+            margin: 15px;
+            color: #00e5ff;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            margin: auto;
+            background: #15152b;
+            border: 2px solid #00d9ff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #game-container iframe {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: none;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .instructions {
+            margin: 25px auto;
+            max-width: 800px;
+            padding: 20px;
+            background: #191f38;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #00e5ff;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            color: #c5cee5;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        footer {
+            color: #8994b4;
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            #game-container {
+                height: 400px;
+            }
+
+            #game-title {
+                font-size: 24px;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            main {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h2>🎮 GameForge AI</h2>
+
+        <button class="back-btn" id="dashboard-btn" type="button">
+            ← Dashboard
+        </button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <h1 id="game-title">Your Generated Game</h1>
+
+        <p id="game-description">
+            Your AI-generated game is ready to play!
+        </p>
+
+        <p id="game-status" role="status" aria-live="polite">
+            Loading game...
+        </p>
+
+        <!-- GAME SCREEN -->
+        <div id="game-container"></div>
+
+        <!-- GAME CONTROLS -->
+        <div class="controls">
+
+            <button
+                id="restart-btn"
+                class="restart-btn"
+                type="button">
+                ↻ Restart Game
+            </button>
+
+            <button
+                id="stop-btn"
+                class="stop-btn"
+                type="button">
+                ■ Stop Game
+            </button>
+
+        </div>
+
+        <!-- INSTRUCTIONS -->
+        <section class="instructions">
+
+            <h3>🎯 How to Play</h3>
+
+            <p id="game-instructions">
+                Use arrow keys or WASD to control your player.
+            </p>
+
+        </section>
+
+        <footer>
+            GameForge AI © 2026 | Create. Play. Enjoy.
+        </footer>
+
+    </main>
+
+    <!-- GAME RENDERER -->
+    <script src="games/engine/gameRenderer.js"></script>
+
+    <!-- PLAY PAGE LOGIC -->
+    <script>
+
+        let renderer = null;
+        let currentGameConfig = null;
+        let gameLoading = false;
+
+        const gameContainer =
+            document.getElementById("game-container");
+
+        const gameStatus =
+            document.getElementById("game-status");
+
+        const restartButton =
+            document.getElementById("restart-btn");
+
+        const stopButton =
+            document.getElementById("stop-btn");
+
+        const dashboardButton =
+            document.getElementById("dashboard-btn");
+
+
+        // =====================================
+        // GET GENERATED GAME
+        // =====================================
+
+        function getGameConfig() {
+
+            const savedGame =
+                sessionStorage.getItem("generatedGame");
+
+            if (!savedGame) {
+                throw new Error(
+                    "No generated game found. Please generate a game first."
+                );
+            }
+
+            const game = JSON.parse(savedGame);
+
+            if (!game.id || !game.scriptPath) {
+                throw new Error(
+                    "Generated game information is incomplete."
+                );
+            }
+
+            return game;
+        }
+
+
+        // =====================================
+        // UPDATE GAME DETAILS
+        // =====================================
+
+        function updateGameDetails(game) {
+
+            document.getElementById("game-title").textContent =
+                game.title || "AI Generated Game";
+
+            document.getElementById("game-description").textContent =
+                game.description || "Play your custom AI-generated game.";
+
+            document.getElementById("game-instructions").textContent =
+                game.instructions ||
+                "Use WASD or arrow keys to move your player. Follow the objectives shown inside the game.";
+        }
+
+
+        // =====================================
+        // START GENERATED GAME
+        // =====================================
+
+        async function startGame() {
+
+            if (gameLoading) return;
+
+            gameLoading = true;
+
+            restartButton.disabled = true;
+            stopButton.disabled = true;
+
+            try {
+
+                if (!currentGameConfig) {
+                    currentGameConfig = getGameConfig();
+                }
+
+                updateGameDetails(currentGameConfig);
+
+                if (typeof GameRenderer === "undefined") {
+                    throw new Error(
+                        "GameRenderer failed to load. Check games/engine/gameRenderer.js."
+                    );
+                }
+
+                gameStatus.textContent =
+                    "Gemini-generated game is loading...";
+
+                if (renderer) {
+                    renderer.stopGame();
+                    renderer = null;
+                }
+
+                renderer = new GameRenderer();
+
+                await renderer.loadGame(currentGameConfig);
+
+                gameStatus.textContent =
+                    "Your AI-generated game is ready! Enjoy playing.";
+
+                stopButton.disabled = false;
+
+            } catch (error) {
+
+                console.error("Game loading error:", error);
+
+                gameStatus.textContent =
+                    "Unable to load game: " + error.message;
+
+                if (renderer) {
+                    renderer.stopGame();
+                    renderer = null;
+                }
+
+                stopButton.disabled = true;
+
+            } finally {
+
+                gameLoading = false;
+                restartButton.disabled = false;
+
+            }
+        }
+
+
+        // =====================================
+        // RESTART GAME
+        // =====================================
+
+        async function restartGame() {
+
+            if (!currentGameConfig) {
+                gameStatus.textContent =
+                    "No game is available to restart.";
+                return;
+            }
+
+            gameStatus.textContent =
+                "Restarting your generated game...";
+
+            await startGame();
+        }
+
+
+        // =====================================
+        // STOP GAME
+        // =====================================
+
+        function stopGame() {
+
+            if (renderer) {
+                renderer.stopGame();
+                renderer = null;
+            }
+
+            gameContainer.innerHTML = "";
+
+            gameStatus.textContent =
+                "Game stopped. Click Restart Game to play again.";
+
+            stopButton.disabled = true;
+            restartButton.disabled = false;
+        }
+
+
+        // =====================================
+        // BACK TO DASHBOARD
+        // =====================================
+
+        function goToDashboard() {
+
+            if (renderer) {
+                renderer.stopGame();
+                renderer = null;
+            }
+
+            window.location.href = "index.html";
+        }
+
+
+        // =====================================
+        // BUTTON EVENTS
+        // =====================================
+
+        restartButton.addEventListener("click", restartGame);
+
+        stopButton.addEventListener("click", stopGame);
+
+        dashboardButton.addEventListener("click", goToDashboard);
+
+
+        // =====================================
+        // INITIALIZE PAGE
+        // =====================================
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            try {
+                currentGameConfig = getGameConfig();
+                startGame();
+            } catch (error) {
+
+                console.error(error);
+
+                gameStatus.textContent = error.message;
+
+                restartButton.disabled = true;
+                stopButton.disabled = true;
+            }
+
+        });
+
+
+        // =====================================
+        // CLEANUP
+        // =====================================
+
+        window.addEventListener("pagehide", () => {
+
+            if (renderer) {
+                renderer.stopGame();
+                renderer = null;
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
