@@ -1,4 +1,3 @@
-
 let gameEngine = null;
 let isInitializing = false;
 let isGameStarted = false;
@@ -6,15 +5,20 @@ let generatedSceneClass = null;
 let generatedScriptElement = null;
 
 // ========================================
-// GAME CONFIGURATION
+// BACKEND CONFIGURATION
 // ========================================
+
+const LOCAL_BACKEND = "http://localhost:5000";
+
+const PRODUCTION_BACKEND =
+    "https://gameforge-ai-oc08.onrender.com";
 
 const GAME_CONFIG = {
     width: 800,
     height: 600,
     backgroundColor: "#15152b",
     title: "AI Generated Game",
-    scriptTimeout: 30000
+    scriptTimeout: 45000
 };
 
 // ========================================
@@ -46,6 +50,24 @@ function hideError() {
 }
 
 // ========================================
+// GET BACKEND URL
+// ========================================
+
+function getBackendUrl() {
+
+    const hostname = window.location.hostname;
+
+    if (
+        hostname === "localhost" ||
+        hostname === "127.0.0.1"
+    ) {
+        return LOCAL_BACKEND;
+    }
+
+    return PRODUCTION_BACKEND;
+}
+
+// ========================================
 // GET GENERATED GAME SCRIPT URL
 // ========================================
 
@@ -65,22 +87,32 @@ function getGeneratedScriptUrl() {
     let scriptUrl;
 
     try {
-        scriptUrl = new URL(
-            scriptPath,
-            window.location.href
-        );
+        scriptUrl = new URL(scriptPath);
     } catch (error) {
-        throw new Error("Invalid generated game URL.");
+        throw new Error(
+            "Invalid generated game URL."
+        );
     }
 
     const allowedOrigins = [
-        "http://localhost:5000",
-        "http://127.0.0.1:5000"
+        LOCAL_BACKEND,
+        "http://127.0.0.1:5000",
+        PRODUCTION_BACKEND
     ];
 
     if (!allowedOrigins.includes(scriptUrl.origin)) {
         throw new Error(
-            "Invalid generated game script origin."
+            "Generated game backend is not allowed: " +
+            scriptUrl.origin
+        );
+    }
+
+    if (
+        scriptUrl.protocol !== "https:" &&
+        scriptUrl.protocol !== "http:"
+    ) {
+        throw new Error(
+            "Unsupported generated game URL protocol."
         );
     }
 
@@ -93,11 +125,15 @@ function getGeneratedScriptUrl() {
         );
     }
 
-    if (scriptUrl.protocol !== "http:") {
-        throw new Error(
-            "Unsupported generated game URL protocol."
-        );
-    }
+    console.log(
+        "Selected backend:",
+        getBackendUrl()
+    );
+
+    console.log(
+        "Generated game URL:",
+        scriptUrl.href
+    );
 
     return scriptUrl.href;
 }
@@ -110,13 +146,9 @@ function loadGeneratedScript(scriptUrl) {
 
     return new Promise((resolve, reject) => {
 
-        // Prevent duplicate script loading
-        if (
-            generatedScriptElement &&
-            generatedScriptElement.dataset.loaded === "true"
-        ) {
-            resolve();
-            return;
+        if (generatedScriptElement) {
+            generatedScriptElement.remove();
+            generatedScriptElement = null;
         }
 
         const script = document.createElement("script");
@@ -131,7 +163,8 @@ function loadGeneratedScript(scriptUrl) {
 
             reject(
                 new Error(
-                    "Game script loading timed out."
+                    "Generated game loading timed out. " +
+                    "Check whether the backend is awake and the file exists."
                 )
             );
 
@@ -146,7 +179,7 @@ function loadGeneratedScript(scriptUrl) {
             generatedScriptElement = script;
 
             console.log(
-                "Generated game script loaded."
+                "Generated JavaScript loaded successfully."
             );
 
             resolve();
@@ -162,7 +195,9 @@ function loadGeneratedScript(scriptUrl) {
             reject(
                 new Error(
                     "Unable to load generated JavaScript. " +
-                    "Check the backend server and generated file."
+                    "The file may be missing, the backend may be unavailable, " +
+                    "or the server may have returned an error. " +
+                    "Check the generated file URL in a new browser tab."
                 )
             );
 
@@ -180,11 +215,15 @@ function loadGeneratedScript(scriptUrl) {
 function validateGeneratedScene() {
 
     if (typeof Phaser === "undefined") {
-        throw new Error("Phaser 3 failed to load.");
+        throw new Error(
+            "Phaser 3 failed to load. Check the Phaser CDN."
+        );
     }
 
     if (typeof GameEngine === "undefined") {
-        throw new Error("GameEngine failed to load.");
+        throw new Error(
+            "GameEngine failed to load. Check games/engine/gameEngine.js."
+        );
     }
 
     const GeneratedScene =
@@ -192,7 +231,8 @@ function validateGeneratedScene() {
 
     if (typeof GeneratedScene !== "function") {
         throw new Error(
-            "GeneratedGameScene was not found in generated JavaScript."
+            "GeneratedGameScene was not found. " +
+            "Check the AI-generated JavaScript code."
         );
     }
 
@@ -290,7 +330,6 @@ function restartGeneratedGame() {
 
         console.log("Restarting game...");
 
-        // Use existing engine restart when possible
         if (gameEngine && isGameStarted) {
 
             gameEngine.restart();
@@ -302,26 +341,9 @@ function restartGeneratedGame() {
             return;
         }
 
-        // Recreate game if it was stopped
         destroyCurrentGame();
 
-        gameEngine = new GameEngine();
-
-        gameEngine.start(
-            generatedSceneClass,
-            {
-                title: GAME_CONFIG.title,
-                width: GAME_CONFIG.width,
-                height: GAME_CONFIG.height,
-                backgroundColor: GAME_CONFIG.backgroundColor
-            }
-        );
-
-        isGameStarted = true;
-
-        console.log(
-            "Game restarted successfully."
-        );
+        startGeneratedGame();
 
     } catch (error) {
 
@@ -354,17 +376,19 @@ function stopGeneratedGame() {
 }
 
 // ========================================
-// RECEIVE MESSAGES FROM GAME RENDERER
+// RECEIVE PARENT MESSAGES
 // ========================================
 
 window.addEventListener("message", (event) => {
 
-    // Accept messages only from the parent iframe owner
     if (event.source !== window.parent) {
         return;
     }
 
-    if (!event.data || typeof event.data !== "object") {
+    if (
+        !event.data ||
+        typeof event.data !== "object"
+    ) {
         return;
     }
 
@@ -408,22 +432,17 @@ async function initializeSandbox() {
         console.log("Loading generated game...");
         console.log("--------------------------------");
 
-        // Step 1: Get generated script URL
+        // Step 1: Get generated JavaScript URL
         const scriptUrl =
             getGeneratedScriptUrl();
 
-        console.log(
-            "Generated script:",
-            scriptUrl
-        );
-
-        // Step 2: Load generated script
+        // Step 2: Load generated JavaScript
         await loadGeneratedScript(scriptUrl);
 
-        // Step 3: Validate generated scene
+        // Step 3: Validate Phaser scene
         validateGeneratedScene();
 
-        // Step 4: Start game
+        // Step 4: Start generated game
         startGeneratedGame();
 
         console.log(
@@ -459,23 +478,23 @@ function setupSandboxButtons() {
         document.getElementById("stop-game");
 
     if (restartButton) {
-
         restartButton.addEventListener(
             "click",
             restartGeneratedGame
         );
-
     }
 
     if (stopButton) {
-
         stopButton.addEventListener(
             "click",
             stopGeneratedGame
         );
-
     }
 }
+
+// ========================================
+// PAGE INITIALIZATION
+// ========================================
 
 if (document.readyState === "loading") {
 
