@@ -3,10 +3,18 @@ const fs = require("fs/promises");
 const path = require("path");
 const { randomUUID } = require("crypto");
 
-const generatedGamesPath = path.join(
+// =====================================
+// GENERATED GAMES DIRECTORY
+// =====================================
+
+const GENERATED_GAMES_DIR = path.resolve(
     __dirname,
-    "generated-games"
+    "../generated-games"
 );
+
+// =====================================
+// SAVE GENERATED GAME
+// =====================================
 
 const saveGeneratedGame = async (generatedCode) => {
 
@@ -49,8 +57,12 @@ const saveGeneratedGame = async (generatedCode) => {
         }
     );
 
-    // 7. Return generated game details
-    console.log("Generated game saved:", fileName);
+    // 7. Verify saved file
+    await fs.access(filePath);
+
+    // 8. Return generated game details
+    console.log("Generated game saved successfully:", fileName);
+    console.log("Saved file location:", filePath);
 
     return {
         id: gameId,
@@ -59,6 +71,10 @@ const saveGeneratedGame = async (generatedCode) => {
         scriptPath: `/generated-games/${fileName}`
     };
 };
+
+// =====================================
+// EXPORT
+// =====================================
 
 module.exports = {
     saveGeneratedGame
