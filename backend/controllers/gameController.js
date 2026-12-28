@@ -2,7 +2,6 @@
 const { generateGameWithAI } = require("../services/aiService");
 const { validateGeneratedCode } = require("../services/codeValidator");
 const { saveGeneratedGame } = require("../services/gameFileService");
-
 const db = require("../config/db");
 
 
@@ -129,22 +128,41 @@ const generateGame = async (req, res, next) => {
             difficulty
         );
 
+        if (
+            typeof generatedCode !== "string" ||
+            !generatedCode.trim()
+        ) {
+            throw new Error("Gemini returned empty game code.");
+        }
+
         // Validate generated JavaScript
         const validation = validateGeneratedCode(generatedCode);
 
         if (!validation.valid) {
 
+            console.error(
+                "Generated code validation failed:",
+                validation.errors
+            );
+
             return res.status(502).json({
+
                 success: false,
+
                 message: "Gemini generated invalid game code.",
+
                 errors: validation.errors
+
             });
 
         }
 
         console.log("Generated game code validated successfully.");
 
-        // Upload generated JavaScript to Supabase
+        // =====================================
+        // UPLOAD GENERATED GAME TO SUPABASE
+        // =====================================
+
         const savedGame = await saveGeneratedGame(generatedCode);
 
         if (
@@ -163,7 +181,10 @@ const generateGame = async (req, res, next) => {
         console.log("File name:", savedGame.fileName);
         console.log("Public URL:", savedGame.scriptPath);
 
-        // Save game information into MySQL
+        // =====================================
+        // SAVE GAME INFORMATION INTO MYSQL
+        // =====================================
+
         const sql = `
             INSERT INTO games
             (
@@ -189,7 +210,12 @@ const generateGame = async (req, res, next) => {
             ]
         );
 
-        // Save game generation history
+        const gameId = result.insertId;
+
+        // =====================================
+        // SAVE GAME GENERATION HISTORY
+        // =====================================
+
         const historySql = `
             INSERT INTO game_history
             (
@@ -205,13 +231,17 @@ const generateGame = async (req, res, next) => {
             [
                 userId,
                 cleanPrompt,
-                result.insertId
+                gameId
             ]
         );
 
         console.log("GAME GENERATED AND SAVED SUCCESSFULLY!");
-        console.log("Game ID:", result.insertId);
+        console.log("Game ID:", gameId);
         console.log("=================================");
+
+        // =====================================
+        // SEND RESPONSE TO FRONTEND
+        // =====================================
 
         return res.status(200).json({
 
@@ -221,7 +251,7 @@ const generateGame = async (req, res, next) => {
 
             game: {
 
-                id: result.insertId,
+                id: gameId,
 
                 userId: userId,
 
@@ -233,7 +263,9 @@ const generateGame = async (req, res, next) => {
 
                 fileName: savedGame.fileName,
 
-                scriptPath: savedGame.scriptPath
+                scriptPath: savedGame.scriptPath,
+
+                gameUrl: savedGame.scriptPath
 
             }
 
@@ -280,13 +312,24 @@ const getSavedGames = async (req, res, next) => {
             [userId]
         );
 
+        // Add frontend-friendly URL property
+        const formattedGames = games.map(game => ({
+
+            ...game,
+
+            scriptPath: game.game_url,
+
+            gameUrl: game.game_url
+
+        }));
+
         return res.status(200).json({
 
             success: true,
 
-            total: games.length,
+            total: formattedGames.length,
 
-            games: games
+            games: formattedGames
 
         });
 
@@ -315,8 +358,11 @@ const getGameById = async (req, res, next) => {
         if (!/^\d+$/.test(gameId)) {
 
             return res.status(400).json({
+
                 success: false,
+
                 message: "Invalid game ID."
+
             });
 
         }
@@ -343,11 +389,21 @@ const getGameById = async (req, res, next) => {
 
         }
 
+        const game = games[0];
+
         return res.status(200).json({
 
             success: true,
 
-            game: games[0]
+            game: {
+
+                ...game,
+
+                scriptPath: game.game_url,
+
+                gameUrl: game.game_url
+
+            }
 
         });
 
@@ -461,9 +517,13 @@ const deleteGame = async (req, res, next) => {
         if (connection && transactionStarted) {
 
             try {
+
                 await connection.rollback();
+
             } catch (rollbackError) {
+
                 console.error("Rollback error:", rollbackError);
+
             }
 
         }
