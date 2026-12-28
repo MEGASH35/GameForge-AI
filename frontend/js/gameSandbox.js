@@ -16,6 +16,12 @@ const LOCAL_BACKEND = "http://localhost:5000";
 const PRODUCTION_BACKEND =
     "https://gameforge-ai-oc08.onrender.com";
 
+// Supabase public storage configuration
+const SUPABASE_URL =
+    "https://jxzvtvjxfypbqekzhtzw.supabase.co";
+
+const SUPABASE_BUCKET = "generated-games";
+
 const GAME_CONFIG = {
     width: 800,
     height: 600,
@@ -95,39 +101,92 @@ function getGeneratedScriptUrl() {
         throw new Error("Invalid generated game URL.");
     }
 
+    // ========================================
+    // ALLOWED ORIGINS
+    // ========================================
+
     const allowedOrigins = [
         LOCAL_BACKEND,
         "http://127.0.0.1:5000",
-        PRODUCTION_BACKEND
+        PRODUCTION_BACKEND,
+        SUPABASE_URL
     ];
 
     if (!allowedOrigins.includes(scriptUrl.origin)) {
         throw new Error(
-            "Generated game backend is not allowed: " +
+            "Generated game storage is not allowed: " +
             scriptUrl.origin
         );
     }
 
-    if (
-        scriptUrl.protocol !== "https:" &&
-        scriptUrl.protocol !== "http:"
-    ) {
-        throw new Error(
-            "Unsupported generated game URL protocol."
-        );
-    }
+    // ========================================
+    // BACKEND FILE VALIDATION
+    // ========================================
 
-    const validPath =
+    const validBackendPath =
         /^\/generated-games\/game-[a-f0-9-]{36}\.js$/i;
 
-    if (!validPath.test(scriptUrl.pathname)) {
+    // ========================================
+    // SUPABASE FILE VALIDATION
+    // ========================================
+
+    const validSupabasePath =
+        new RegExp(
+            "^/storage/v1/object/public/" +
+            SUPABASE_BUCKET +
+            "/game-[a-f0-9-]{36}\\.js$",
+            "i"
+        );
+
+    // ========================================
+    // VALIDATE SUPABASE URL
+    // ========================================
+
+    if (scriptUrl.origin === SUPABASE_URL) {
+
+        if (
+            scriptUrl.protocol !== "https:" ||
+            !validSupabasePath.test(scriptUrl.pathname)
+        ) {
+            throw new Error(
+                "Invalid Supabase generated game URL."
+            );
+        }
+
+    } else {
+
+        // ========================================
+        // VALIDATE LOCAL / RENDER URL
+        // ========================================
+
+        if (
+            !["http:", "https:"].includes(scriptUrl.protocol) ||
+            !validBackendPath.test(scriptUrl.pathname)
+        ) {
+            throw new Error(
+                "Invalid backend generated game URL."
+            );
+        }
+    }
+
+    // Reject query strings and fragments
+    if (scriptUrl.search || scriptUrl.hash) {
         throw new Error(
-            "Invalid generated game file path."
+            "Generated game URL cannot contain query parameters or fragments."
         );
     }
 
     console.log("Selected backend:", getBackendUrl());
-    console.log("Generated game URL:", scriptUrl.href);
+
+    console.log(
+        "Generated game storage:",
+        scriptUrl.origin
+    );
+
+    console.log(
+        "Generated game URL:",
+        scriptUrl.href
+    );
 
     return scriptUrl.href;
 }
@@ -158,7 +217,7 @@ function loadGeneratedScript(scriptUrl) {
             reject(
                 new Error(
                     "Generated game loading timed out. " +
-                    "Check whether the backend is awake and the file exists."
+                    "Check whether the storage URL is available."
                 )
             );
 
@@ -189,7 +248,8 @@ function loadGeneratedScript(scriptUrl) {
             reject(
                 new Error(
                     "Unable to load generated JavaScript. " +
-                    "Check the backend and generated file URL."
+                    "Check Supabase storage, bucket permissions, " +
+                    "and the generated file URL."
                 )
             );
 
@@ -284,7 +344,7 @@ function refreshGameScale() {
     if (
         !gameEngine ||
         !gameEngine.game ||
-        isGameStarted === false
+        !isGameStarted
     ) {
         return;
     }
@@ -427,13 +487,10 @@ window.addEventListener("message", (event) => {
             break;
 
         case "RESIZE_GAME":
-
             refreshGameScale();
-
             break;
 
         default:
-
             console.warn(
                 "Unknown parent message:",
                 event.data.action
@@ -563,6 +620,11 @@ if (document.readyState === "loading") {
 window.addEventListener("pagehide", () => {
 
     destroyCurrentGame();
+
+    if (generatedScriptElement) {
+        generatedScriptElement.remove();
+        generatedScriptElement = null;
+    }
 
     window.removeEventListener(
         "resize",

@@ -1,19 +1,25 @@
-
-const fs = require("fs/promises");
-const path = require("path");
+const { createClient } = require("@supabase/supabase-js");
 const { randomUUID } = require("crypto");
 
 // =====================================
-// GENERATED GAMES DIRECTORY
+// SUPABASE CONFIGURATION
 // =====================================
 
-const GENERATED_GAMES_DIR = path.resolve(
-    __dirname,
-    "../generated-games"
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
+const bucketName = process.env.SUPABASE_BUCKET || "generated-games";
+
+if (!supabaseUrl || !supabaseSecretKey) {
+    throw new Error("Supabase environment variables are missing.");
+}
+
+const supabase = createClient(
+    supabaseUrl,
+    supabaseSecretKey
 );
 
 // =====================================
-// SAVE GENERATED GAME
+// SAVE GENERATED GAME TO SUPABASE
 // =====================================
 
 const saveGeneratedGame = async (generatedCode) => {
@@ -31,44 +37,42 @@ const saveGeneratedGame = async (generatedCode) => {
         throw new Error("Generated game code is too large.");
     }
 
-    // 3. Generate unique ID
+    // 3. Generate unique filename
     const gameId = randomUUID();
-
     const fileName = `game-${gameId}.js`;
 
-    // 4. Create generated-games directory
-    await fs.mkdir(GENERATED_GAMES_DIR, {
-        recursive: true
-    });
+    // 4. Convert JavaScript into a Buffer
+    const fileBuffer = Buffer.from(generatedCode, "utf8");
 
-    // 5. Generate complete file path
-    const filePath = path.join(
-        GENERATED_GAMES_DIR,
-        fileName
-    );
+    // 5. Upload to Supabase Storage
+    const { data, error } = await supabase.storage
+        .from(bucketName)
+        .upload(fileName, fileBuffer, {
+            contentType: "text/javascript",
+            cacheControl: "3600",
+            upsert: false
+        });
 
-    // 6. Save JavaScript file
-    await fs.writeFile(
-        filePath,
-        generatedCode,
-        {
-            encoding: "utf8",
-            flag: "wx"
-        }
-    );
+    if (error) {
+        console.error("Supabase upload error:", error);
+        throw new Error("Failed to upload generated game to cloud storage.");
+    }
 
-    // 7. Verify saved file
-    await fs.access(filePath);
+    // 6. Generate public URL
+    const { data: publicData } = supabase.storage
+        .from(bucketName)
+        .getPublicUrl(data.path);
 
-    // 8. Return generated game details
-    console.log("Generated game saved successfully:", fileName);
-    console.log("Saved file location:", filePath);
+    const scriptPath = publicData.publicUrl;
+
+    // 7. Return game details
+    console.log("Generated game uploaded successfully:", fileName);
+    console.log("Supabase URL:", scriptPath);
 
     return {
         id: gameId,
         fileName,
-        filePath,
-        scriptPath: `/generated-games/${fileName}`
+        scriptPath
     };
 };
 

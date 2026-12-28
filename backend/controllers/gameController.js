@@ -14,60 +14,45 @@ function extractGameTitle(prompt) {
 
     let title = String(prompt || "").trim();
 
-    // Remove Markdown heading symbols
     title = title.replace(/^#{1,6}\s*/, "");
-
-    // Take only the first line
     title = title.split(/\r?\n/)[0].trim();
 
-    // Remove common instruction words
     title = title.replace(
         /^(please\s+)?(create|make|build|develop|design)\s+/i,
         ""
     );
 
-    // Remove articles
     title = title.replace(/^(a|an|the)\s+/i, "");
 
-    // Remove descriptive phrases
     title = title.replace(
         /^(and\s+)?(fully playable|playable|complete|interactive|advanced|simple|basic|full)\s+/i,
         ""
     );
 
-    // Remove dimension
     title = title.replace(/^\d+D\s+/i, "");
 
-    // Remove additional descriptive phrases
     title = title.replace(
         /^(and\s+)?(fully playable|playable|complete|interactive)\s+/i,
         ""
     );
 
-    // Remove Phaser instructions
     title = title.replace(
         /\s+(using|with|featuring)\s+phaser.*$/i,
         ""
     );
 
-    // Remove gameplay instructions
     title = title.replace(
         /\s+(GAMEPLAY|OBJECTIVE|FEATURES|CONTROLS)\s*:.*/i,
         ""
     );
 
-    // Remove ending word "game"
     title = title.replace(/\s+game\.?$/i, "");
-
-    // Remove trailing punctuation
     title = title.replace(/[.!?:]+$/, "").trim();
 
-    // Capitalize title words
     title = title
         .toLowerCase()
         .replace(/\b[a-z]/g, char => char.toUpperCase());
 
-    // Limit title length
     if (title.length > 60) {
 
         title = title.substring(0, 60);
@@ -130,12 +115,12 @@ const generateGame = async (req, res, next) => {
         console.log("GAME GENERATION STARTED");
         console.log("User ID:", userId);
 
-        // Extract short title
+        // Extract game title
         const gameName = extractGameTitle(cleanPrompt);
 
         console.log("Game Title:", gameName);
 
-        // Generate game using Gemini
+        // Generate Phaser game using Gemini
         console.log("Generating Phaser game using Gemini AI...");
 
         const generatedCode = await generateGameWithAI(
@@ -144,7 +129,7 @@ const generateGame = async (req, res, next) => {
             difficulty
         );
 
-        // Validate generated code
+        // Validate generated JavaScript
         const validation = validateGeneratedCode(generatedCode);
 
         if (!validation.valid) {
@@ -159,12 +144,26 @@ const generateGame = async (req, res, next) => {
 
         console.log("Generated game code validated successfully.");
 
-        // Save generated JavaScript file
+        // Upload generated JavaScript to Supabase
         const savedGame = await saveGeneratedGame(generatedCode);
 
-        console.log("Generated game saved:", savedGame.fileName);
+        if (
+            !savedGame ||
+            !savedGame.fileName ||
+            !savedGame.scriptPath
+        ) {
 
-        // Save game into MySQL
+            throw new Error(
+                "Generated game upload failed. Missing file information."
+            );
+
+        }
+
+        console.log("Generated game uploaded successfully.");
+        console.log("File name:", savedGame.fileName);
+        console.log("Public URL:", savedGame.scriptPath);
+
+        // Save game information into MySQL
         const sql = `
             INSERT INTO games
             (
@@ -172,9 +171,10 @@ const generateGame = async (req, res, next) => {
                 game_name,
                 game_prompt,
                 game_type,
-                game_file
+                game_file,
+                game_url
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?)
         `;
 
         const [result] = await db.promise().execute(
@@ -184,11 +184,12 @@ const generateGame = async (req, res, next) => {
                 gameName,
                 cleanPrompt,
                 gameType,
-                savedGame.fileName
+                savedGame.fileName,
+                savedGame.scriptPath
             ]
         );
 
-        // Save game history
+        // Save game generation history
         const historySql = `
             INSERT INTO game_history
             (
@@ -267,6 +268,7 @@ const getSavedGames = async (req, res, next) => {
                 game_prompt,
                 game_type,
                 game_file,
+                game_url,
                 created_at
             FROM games
             WHERE user_id = ?
@@ -308,10 +310,8 @@ const getGameById = async (req, res, next) => {
     try {
 
         const userId = req.user.id;
-
         const gameId = req.params.id;
 
-        // Validate ID
         if (!/^\d+$/.test(gameId)) {
 
             return res.status(400).json({
@@ -374,10 +374,8 @@ const deleteGame = async (req, res, next) => {
     try {
 
         const userId = req.user.id;
-
         const gameId = req.params.id;
 
-        // Validate game ID
         if (!/^\d+$/.test(gameId)) {
 
             return res.status(400).json({
@@ -392,7 +390,6 @@ const deleteGame = async (req, res, next) => {
 
         connection = await db.promise().getConnection();
 
-        // Start transaction
         await connection.beginTransaction();
 
         transactionStarted = true;
@@ -424,7 +421,7 @@ const deleteGame = async (req, res, next) => {
 
         }
 
-        // Delete associated history first
+        // Delete associated game history
         await connection.execute(
 
             `DELETE FROM game_history
@@ -445,7 +442,6 @@ const deleteGame = async (req, res, next) => {
 
         );
 
-        // Commit transaction
         await connection.commit();
 
         transactionStarted = false;
@@ -465,13 +461,9 @@ const deleteGame = async (req, res, next) => {
         if (connection && transactionStarted) {
 
             try {
-
                 await connection.rollback();
-
             } catch (rollbackError) {
-
                 console.error("Rollback error:", rollbackError);
-
             }
 
         }
@@ -483,9 +475,7 @@ const deleteGame = async (req, res, next) => {
     } finally {
 
         if (connection) {
-
             connection.release();
-
         }
 
     }
@@ -503,7 +493,7 @@ const getGameStats = async (req, res, next) => {
 
         const userId = req.user.id;
 
-        // Total games generated
+        // Total generated games
         const [totalResult] = await db.promise().execute(
 
             `SELECT COUNT(*) AS totalGames
