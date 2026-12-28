@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,7 +5,7 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
     <meta name="description"
           content="GameForge AI generated game sandbox">
@@ -40,6 +39,11 @@
         ">
 
     <style>
+
+        /* =====================================
+           GLOBAL STYLES
+        ===================================== */
+
         * {
             margin: 0;
             padding: 0;
@@ -49,22 +53,32 @@
         html,
         body {
             width: 100%;
+            height: 100%;
             min-height: 100%;
             background: #101426;
             color: white;
             font-family: Arial, sans-serif;
+            overflow: hidden;
         }
 
         body {
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: flex-start;
             padding: 15px;
         }
 
+
+        /* =====================================
+           GAME HEADER
+        ===================================== */
+
         .game-header {
+            width: 100%;
             text-align: center;
             margin-bottom: 15px;
+            flex-shrink: 0;
         }
 
         .game-header h2 {
@@ -76,85 +90,365 @@
         .game-header p {
             color: #aaa;
             font-size: 14px;
+            line-height: 1.5;
         }
+
+
+        /* =====================================
+           GAME CONTAINER
+        ===================================== */
 
         #game-container {
             position: relative;
+
             width: min(800px, 100%);
+            height: auto;
+
             aspect-ratio: 4 / 3;
-            min-height: 300px;
+
+            max-height: calc(100vh - 130px);
+
             background: #15152b;
+
             border: 2px solid #00d9ff;
             border-radius: 14px;
+
             overflow: hidden;
+
             display: flex;
             justify-content: center;
             align-items: center;
+
+            flex-shrink: 0;
+
+            touch-action: none;
+            overscroll-behavior: contain;
         }
+
+
+        /* =====================================
+           PHASER CANVAS
+        ===================================== */
 
         #game-container canvas {
+
             display: block;
+
+            width: 100%;
+            height: 100%;
+
             max-width: 100%;
             max-height: 100%;
+
+            object-fit: contain;
+
             outline: none;
+
             touch-action: none;
+
+            -webkit-user-select: none;
+            user-select: none;
+
+            -webkit-tap-highlight-color: transparent;
         }
 
+
+        /* =====================================
+           ERROR MESSAGE
+        ===================================== */
+
         #error-message {
+
             display: none;
+
             width: min(800px, 100%);
+
             margin-top: 15px;
             padding: 15px;
+
             color: #ff6b81;
+
             background: #351b2b;
+
             border: 1px solid #ff4757;
             border-radius: 8px;
+
             text-align: center;
+
             line-height: 1.6;
+
             overflow-wrap: anywhere;
         }
 
+
+        /* =====================================
+           TABLETS
+        ===================================== */
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .game-header h2 {
+                font-size: 23px;
+            }
+
+            #game-container {
+                width: 100%;
+                max-width: 700px;
+            }
+        }
+
+
+        /* =====================================
+           MOBILE PHONES
+        ===================================== */
+
         @media (max-width: 600px) {
+
             body {
                 padding: 10px;
+            }
+
+            .game-header {
+                margin-bottom: 12px;
             }
 
             .game-header h2 {
                 font-size: 21px;
             }
 
+            .game-header p {
+                font-size: 12px;
+            }
+
             #game-container {
-                min-height: 250px;
+                width: 100%;
+
+                aspect-ratio: 4 / 3;
+
+                max-height: calc(100vh - 110px);
+
+                min-height: 0;
+
+                border-radius: 10px;
+            }
+
+            #error-message {
+                font-size: 12px;
             }
         }
+
+
+        /* =====================================
+           EXTRA SMALL PHONES
+        ===================================== */
+
+        @media (max-width: 360px) {
+
+            body {
+                padding: 6px;
+            }
+
+            .game-header h2 {
+                font-size: 19px;
+            }
+
+            .game-header p {
+                font-size: 11px;
+            }
+
+            #game-container {
+                border-width: 1px;
+            }
+        }
+
+
+        /* =====================================
+           LANDSCAPE MOBILE
+        ===================================== */
+
+        @media (max-height: 500px) and (orientation: landscape) {
+
+            body {
+                padding: 5px;
+            }
+
+            .game-header {
+                margin-bottom: 5px;
+            }
+
+            .game-header h2 {
+                font-size: 16px;
+                margin-bottom: 3px;
+            }
+
+            .game-header p {
+                font-size: 10px;
+            }
+
+            #game-container {
+                width: min(100%, 900px);
+
+                height: calc(100vh - 55px);
+
+                max-height: none;
+
+                aspect-ratio: auto;
+            }
+        }
+
     </style>
+
 </head>
 
 <body>
 
+    <!-- =====================================
+         GAME HEADER
+    ====================================== -->
+
     <div class="game-header">
+
         <h2>GameForge AI</h2>
 
         <p>
             Your AI-generated game is ready! Enjoy playing.
         </p>
+
     </div>
+
+
+    <!-- =====================================
+         GAME CONTAINER
+    ====================================== -->
 
     <div id="game-container"
          tabindex="0"
          aria-label="Generated game area">
+
     </div>
+
+
+    <!-- =====================================
+         ERROR MESSAGE
+    ====================================== -->
 
     <div id="error-message" role="alert"></div>
 
-    <!-- PHASER 3 -->
+
+    <!-- =====================================
+         PHASER 3
+    ====================================== -->
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
 
-    <!-- GAME ENGINE -->
+
+    <!-- =====================================
+         GAME ENGINE
+    ====================================== -->
+
     <script src="games/engine/gameEngine.js"></script>
 
-    <!-- DYNAMIC GAME LOADER -->
+
+    <!-- =====================================
+         DYNAMIC GAME LOADER
+    ====================================== -->
+
     <script src="js/gameSandbox.js"></script>
 
+
+    <!-- =====================================
+         MOBILE RESIZE SUPPORT
+    ====================================== -->
+
+    <script>
+
+        const gameContainer =
+            document.getElementById("game-container");
+
+
+        // Receive resize requests from parent iframe.
+
+        window.addEventListener("message", (event) => {
+
+            if (!event.data) return;
+
+            if (event.data.action === "RESIZE_GAME") {
+
+                console.log(
+                    "Mobile/Desktop resize request received:",
+                    event.data.width,
+                    event.data.height
+                );
+
+                // Notify the game engine that the
+                // available display size has changed.
+
+                window.dispatchEvent(
+                    new CustomEvent("gameforge:resize", {
+                        detail: {
+                            width: gameContainer.clientWidth,
+                            height: gameContainer.clientHeight
+                        }
+                    })
+                );
+
+                window.dispatchEvent(
+                    new Event("resize")
+                );
+
+            }
+
+        });
+
+
+        // Detect screen orientation changes.
+
+        window.addEventListener("orientationchange", () => {
+
+            setTimeout(() => {
+
+                window.dispatchEvent(
+                    new Event("resize")
+                );
+
+            }, 300);
+
+        });
+
+
+        // Detect browser viewport changes.
+
+        window.addEventListener("resize", () => {
+
+            console.log(
+                "Game screen dimensions:",
+                gameContainer.clientWidth,
+                gameContainer.clientHeight
+            );
+
+        });
+
+
+        // Prevent accidental context menu on game screen.
+
+        gameContainer.addEventListener(
+            "contextmenu",
+            (event) => {
+                event.preventDefault();
+            }
+        );
+
+
+        console.log(
+            "GameForge mobile sandbox initialized."
+        );
+
+    </script>
+
 </body>
+
 </html>

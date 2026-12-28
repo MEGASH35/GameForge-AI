@@ -1,8 +1,11 @@
+
 let gameEngine = null;
 let isInitializing = false;
 let isGameStarted = false;
 let generatedSceneClass = null;
 let generatedScriptElement = null;
+
+let resizeObserver = null;
 
 // ========================================
 // BACKEND CONFIGURATION
@@ -89,9 +92,7 @@ function getGeneratedScriptUrl() {
     try {
         scriptUrl = new URL(scriptPath);
     } catch (error) {
-        throw new Error(
-            "Invalid generated game URL."
-        );
+        throw new Error("Invalid generated game URL.");
     }
 
     const allowedOrigins = [
@@ -125,15 +126,8 @@ function getGeneratedScriptUrl() {
         );
     }
 
-    console.log(
-        "Selected backend:",
-        getBackendUrl()
-    );
-
-    console.log(
-        "Generated game URL:",
-        scriptUrl.href
-    );
+    console.log("Selected backend:", getBackendUrl());
+    console.log("Generated game URL:", scriptUrl.href);
 
     return scriptUrl.href;
 }
@@ -195,9 +189,7 @@ function loadGeneratedScript(scriptUrl) {
             reject(
                 new Error(
                     "Unable to load generated JavaScript. " +
-                    "The file may be missing, the backend may be unavailable, " +
-                    "or the server may have returned an error. " +
-                    "Check the generated file URL in a new browser tab."
+                    "Check the backend and generated file URL."
                 )
             );
 
@@ -222,7 +214,7 @@ function validateGeneratedScene() {
 
     if (typeof GameEngine === "undefined") {
         throw new Error(
-            "GameEngine failed to load. Check games/engine/gameEngine.js."
+            "GameEngine failed to load."
         );
     }
 
@@ -232,7 +224,7 @@ function validateGeneratedScene() {
     if (typeof GeneratedScene !== "function") {
         throw new Error(
             "GeneratedGameScene was not found. " +
-            "Check the AI-generated JavaScript code."
+            "Check the AI-generated JavaScript."
         );
     }
 
@@ -284,10 +276,44 @@ function startGeneratedGame() {
 }
 
 // ========================================
+// MOBILE AND RESPONSIVE RESIZING
+// ========================================
+
+function refreshGameScale() {
+
+    if (
+        !gameEngine ||
+        !gameEngine.game ||
+        isGameStarted === false
+    ) {
+        return;
+    }
+
+    try {
+
+        gameEngine.game.scale.refresh();
+
+        console.log("Game scale refreshed.");
+
+    } catch (error) {
+
+        console.error(
+            "Game resize failed:",
+            error
+        );
+    }
+}
+
+// ========================================
 // DESTROY CURRENT GAME
 // ========================================
 
 function destroyCurrentGame() {
+
+    if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+    }
 
     if (gameEngine) {
 
@@ -334,9 +360,7 @@ function restartGeneratedGame() {
 
             gameEngine.restart();
 
-            console.log(
-                "Game restarted successfully."
-            );
+            console.log("Game restarted successfully.");
 
             return;
         }
@@ -402,7 +426,14 @@ window.addEventListener("message", (event) => {
             stopGeneratedGame();
             break;
 
+        case "RESIZE_GAME":
+
+            refreshGameScale();
+
+            break;
+
         default:
+
             console.warn(
                 "Unknown parent message:",
                 event.data.action
@@ -410,6 +441,26 @@ window.addEventListener("message", (event) => {
     }
 
 });
+
+// ========================================
+// SCREEN RESIZE AND ORIENTATION
+// ========================================
+
+window.addEventListener(
+    "resize",
+    refreshGameScale
+);
+
+window.addEventListener(
+    "orientationchange",
+    () => {
+
+        setTimeout(() => {
+            refreshGameScale();
+        }, 250);
+
+    }
+);
 
 // ========================================
 // INITIALIZE SANDBOX
@@ -432,17 +483,13 @@ async function initializeSandbox() {
         console.log("Loading generated game...");
         console.log("--------------------------------");
 
-        // Step 1: Get generated JavaScript URL
         const scriptUrl =
             getGeneratedScriptUrl();
 
-        // Step 2: Load generated JavaScript
         await loadGeneratedScript(scriptUrl);
 
-        // Step 3: Validate Phaser scene
         validateGeneratedScene();
 
-        // Step 4: Start generated game
         startGeneratedGame();
 
         console.log(
@@ -516,6 +563,11 @@ if (document.readyState === "loading") {
 window.addEventListener("pagehide", () => {
 
     destroyCurrentGame();
+
+    window.removeEventListener(
+        "resize",
+        refreshGameScale
+    );
 
 });
 

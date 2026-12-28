@@ -1,4 +1,3 @@
-
 class GameEngine {
 
     constructor() {
@@ -7,6 +6,7 @@ class GameEngine {
         this.gameConfig = null;
         this.isStarting = false;
         this.isDestroyed = false;
+        this.resizeObserver = null;
     }
 
     // ========================================
@@ -33,7 +33,6 @@ class GameEngine {
             throw new Error("Game container not found.");
         }
 
-        // Destroy previous game
         this.destroy();
 
         this.currentScene = scene;
@@ -66,6 +65,22 @@ class GameEngine {
             roundPixels: true,
 
             // ========================================
+            // MOBILE SCREEN SCALING
+            // ========================================
+
+            scale: {
+
+                mode: Phaser.Scale.FIT,
+
+                autoCenter: Phaser.Scale.CENTER_BOTH,
+
+                width: this.gameConfig.width,
+
+                height: this.gameConfig.height
+
+            },
+
+            // ========================================
             // INPUT CONFIGURATION
             // ========================================
 
@@ -75,27 +90,13 @@ class GameEngine {
                     target: window,
 
                     capture: [
-                        "UP",
-                        "DOWN",
-                        "LEFT",
-                        "RIGHT",
-                        "W",
-                        "A",
-                        "S",
-                        "D",
-                        "SPACE",
-                        "ENTER",
-                        "ESC",
-                        "ONE",
-                        "TWO",
-                        "THREE",
-                        "FOUR",
-                        "FIVE",
-                        "R",
-                        "E",
-                        "Q",
-                        "SHIFT",
-                        "CTRL"
+                        "UP", "DOWN", "LEFT", "RIGHT",
+                        "W", "A", "S", "D",
+                        "SPACE", "ENTER", "ESC",
+                        "ONE", "TWO", "THREE",
+                        "FOUR", "FIVE",
+                        "R", "E", "Q",
+                        "SHIFT", "CTRL"
                     ]
                 },
 
@@ -103,7 +104,8 @@ class GameEngine {
                     target: window
                 },
 
-                activePointers: 2,
+                // Multiple simultaneous touch inputs
+                activePointers: 3,
 
                 smoothFactor: 0
             },
@@ -113,6 +115,7 @@ class GameEngine {
             // ========================================
 
             physics: {
+
                 default: "arcade",
 
                 arcade: {
@@ -130,9 +133,11 @@ class GameEngine {
             // ========================================
 
             render: {
+
                 antialias: true,
                 pixelArt: false,
                 roundPixels: true
+
             },
 
             scene: [scene],
@@ -154,17 +159,15 @@ class GameEngine {
                     console.log("Game:", this.gameConfig.title);
                     console.log("Canvas:", game.canvas);
 
-                    // Make canvas focusable
                     if (game.canvas) {
 
                         game.canvas.setAttribute("tabindex", "0");
 
                         game.canvas.style.outline = "none";
                         game.canvas.style.display = "block";
-                        game.canvas.style.width = "100%";
-                        game.canvas.style.height = "100%";
+                        game.canvas.style.touchAction = "none";
+                        game.canvas.style.userSelect = "none";
 
-                        // Focus canvas when clicked
                         game.canvas.addEventListener(
                             "pointerdown",
                             () => {
@@ -176,7 +179,6 @@ class GameEngine {
                             }
                         );
 
-                        // Disable browser context menu
                         game.canvas.addEventListener(
                             "contextmenu",
                             (event) => {
@@ -184,6 +186,30 @@ class GameEngine {
                             }
                         );
                     }
+
+                    // Observe container size changes
+                    if (typeof ResizeObserver !== "undefined") {
+
+                        this.resizeObserver = new ResizeObserver(() => {
+
+                            if (
+                                this.game &&
+                                !this.isDestroyed &&
+                                this.game.scale
+                            ) {
+                                this.game.scale.refresh();
+                            }
+
+                        });
+
+                        this.resizeObserver.observe(container);
+                    }
+
+                    // Initial scale refresh
+                    game.scale.refresh();
+
+                    console.log("Mobile scaling enabled.");
+                    console.log("Touch input enabled.");
                 }
             }
         };
@@ -289,6 +315,13 @@ class GameEngine {
     destroy() {
 
         this.isDestroyed = true;
+
+        if (this.resizeObserver) {
+
+            this.resizeObserver.disconnect();
+
+            this.resizeObserver = null;
+        }
 
         if (this.game) {
 

@@ -163,7 +163,7 @@ const generateGameConfig = (game, originalPrompt = "") => {
     console.log("Selected Template:", template);
     console.log("--------------------------------");
 
-    // =====================================
+   // =====================================
     // RETURN GAME CONFIGURATION
     // =====================================
 
@@ -177,15 +177,61 @@ const generateGameConfig = (game, originalPrompt = "") => {
         template: template,
 
         settings: {
+
             width: GAME_SETTINGS.WIDTH,
             height: GAME_SETTINGS.HEIGHT,
-            backgroundColor: GAME_SETTINGS.BACKGROUND_COLOR
+            backgroundColor: GAME_SETTINGS.BACKGROUND_COLOR,
+
+            // Responsive screen scaling
+            scale: {
+                mode: "FIT",
+                autoCenter: "CENTER_BOTH"
+            }
+
+        },
+
+        // =====================================
+        // DESKTOP AND MOBILE CONTROLS
+        // =====================================
+
+        controls: {
+
+            desktop: {
+                enabled: true,
+                movement: ["W", "A", "S", "D", "ARROW_KEYS"],
+                jump: "SPACE",
+                interact: "E",
+                restart: "R"
+            },
+
+            mobile: {
+                enabled: true,
+                virtualJoystick: true,
+                buttons: [
+                    "LEFT",
+                    "RIGHT",
+                    "UP",
+                    "DOWN",
+                    "JUMP",
+                    "ATTACK",
+                    "SHOOT",
+                    "INTERACT"
+                ],
+                multiTouch: true
+            }
+
+        },
+
+        mobileControls: {
+            enabled: true,
+            autoDetect: true,
+            touchInput: true,
+            preventPageScroll: true
         },
 
         player: game.player,
         enemies: game.enemies,
         features: game.features,
-        controls: game.controls,
         difficulty: game.difficulty
 
     };

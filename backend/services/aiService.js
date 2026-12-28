@@ -480,6 +480,119 @@ constructor() {
 12. Ensure the game works without external image or audio files.
 
 =====================================
+MOBILE TOUCH CONTROL REQUIREMENTS
+=====================================
+
+IMPORTANT: Every generated game MUST support mobile touch input.
+
+Do not generate keyboard-only games.
+
+1. DESKTOP CONTROLS
+
+- Preserve keyboard controls.
+- Support WASD and arrow keys for movement where appropriate.
+- Support Space for jumping or primary actions where appropriate.
+- Support mouse input for clicking and selecting objects.
+
+2. MOBILE CONTROLS
+
+- Detect touch-capable devices using Phaser device capabilities.
+- Create visible on-screen touch controls when appropriate.
+- Use Phaser input and interactive game objects.
+- Do not require a physical keyboard on mobile devices.
+- Support multiple simultaneous touch pointers.
+- Make touch buttons large enough for comfortable finger interaction.
+- Place controls near the bottom of the screen.
+- Keep important game objects and HUD elements visible.
+- Prevent touch controls from covering important gameplay areas.
+
+3. GENRE-SPECIFIC MOBILE CONTROLS
+
+RACING:
+- Left and right steering buttons.
+- Acceleration button.
+- Brake button.
+- Optional nitro button.
+
+PLATFORMER AND ADVENTURE:
+- Left and right movement buttons.
+- Jump button.
+- Attack or interact button when needed.
+
+SHOOTER:
+- Movement controls.
+- Visible fire button.
+- Support continuous firing while the fire button is held.
+
+ZOMBIE SURVIVAL:
+- Movement controls.
+- Attack or shoot button.
+- Reload or interact button when appropriate.
+
+FIGHTING:
+- Movement controls.
+- Punch button.
+- Kick button.
+- Block or special attack button when appropriate.
+
+PUZZLE:
+- Tap to select puzzle objects.
+- Tap to move, match, swap or interact.
+- Support dragging when required by the puzzle rules.
+- Do not add unnecessary movement buttons.
+
+CHESS:
+- Tap a chess piece to select it.
+- Tap a destination square to move it.
+- Display legal moves where appropriate.
+- Preserve all chess rules.
+
+SPORTS:
+- Movement and action buttons.
+- Tap or drag to interact with sports objects.
+- Implement suitable controls for the selected sport.
+
+CUSTOM:
+- Design touch controls based on the actual game idea.
+- Never force unrelated controls into the game.
+
+4. TOUCH IMPLEMENTATION
+
+- Use Phaser pointerdown, pointerup and pointermove events.
+- Use interactive Phaser GameObjects for virtual buttons.
+- Support holding buttons for continuous movement.
+- Release button states correctly when fingers leave buttons.
+- Support multiple simultaneous touch inputs.
+- Avoid duplicate actions from the same pointer.
+- Ensure buttons respond correctly after restarting the game.
+- Do not use HTML buttons or external libraries.
+- Do not use browser alert() for gameplay interactions.
+
+5. RESPONSIVE DESIGN
+
+- Support different mobile screen sizes.
+- Support portrait and landscape orientation.
+- Position controls relative to the game dimensions.
+- Keep the game playable after screen resizing.
+- Keep controls inside the visible game canvas.
+- Use readable text and appropriately sized buttons.
+- Maintain the original game aspect ratio.
+
+6. IMPORTANT QUALITY RULES
+
+- Desktop keyboard controls MUST continue working.
+- Mobile touch controls MUST actually perform gameplay actions.
+- Do not create decorative buttons that do nothing.
+- Do not display controls that are not implemented.
+- Do not create a mobile control system that blocks puzzle interactions.
+- Do not sacrifice gameplay functionality for visual appearance.
+
+Every generated game must be genuinely playable using both
+desktop keyboard/mouse and mobile touch input.
+=====================================
+
+
+=====================================
 GAMEPLAY REQUIREMENTS
 =====================================
 
