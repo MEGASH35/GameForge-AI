@@ -289,9 +289,13 @@
 }
 
 
-/* RESPONSIVE */
+/* =====================================
+   RESPONSIVE - LEARNING DASHBOARD
+===================================== */
 
+/* Tablets and small laptops */
 @media (max-width: 1100px) {
+
     .learning-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -299,11 +303,25 @@
     .learning-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .learn-welcome {
+        padding: 28px;
+    }
+
+    .welcome-art {
+        font-size: 90px;
+    }
 }
 
+
+/* Mobile devices */
 @media (max-width: 700px) {
+
     .learn-welcome {
-        padding: 25px;
+        min-height: auto;
+        padding: 25px 20px;
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .welcome-art {
@@ -312,16 +330,53 @@
 
     .learn-welcome h1 {
         font-size: 26px;
+        line-height: 1.3;
+    }
+
+    .learn-welcome p {
+        font-size: 13px;
+        margin-bottom: 20px;
     }
 
     .learning-grid,
     .learning-stats {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    .learning-card {
+        padding: 20px;
     }
 
     .tutorial-card {
         align-items: flex-start;
         flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .tutorial-image {
+        min-width: 65px;
+        width: 65px;
+        height: 65px;
+        font-size: 27px;
+    }
+
+    .tutorial-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .tutorial-content h3 {
+        font-size: 14px;
+    }
+
+    .tutorial-content p {
+        line-height: 1.5;
     }
 
     .tutorial-card > a {
@@ -330,5 +385,112 @@
 
     .path-item {
         gap: 12px;
+        padding: 15px;
+        flex-wrap: wrap;
+    }
+
+    .path-item > span {
+        margin-left: 55px;
+    }
+}
+
+
+/* Small mobile phones */
+@media (max-width: 480px) {
+
+    .learn-welcome {
+        padding: 20px 15px;
+    }
+
+    .learn-welcome h1 {
+        font-size: 23px;
+    }
+
+    .welcome-label {
+        font-size: 10px;
+    }
+
+    .start-learning {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .dashboard-title h2 {
+        font-size: 19px;
+    }
+
+    .dashboard-title p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .stat-card h2 {
+        font-size: 21px;
+    }
+
+    .learning-card h3 {
+        font-size: 14px;
+    }
+
+    .tutorial-card {
+        flex-direction: column;
+    }
+
+    .tutorial-image {
+        width: 100%;
+        height: 75px;
+    }
+
+    .tutorial-content {
+        width: 100%;
+    }
+
+    .tutorial-card > a {
+        margin-left: 0;
+        align-self: flex-start;
+    }
+
+    .path-item {
+        align-items: flex-start;
+    }
+
+    .path-number {
+        width: 36px;
+        height: 36px;
+    }
+
+    .path-item div:nth-child(2) {
+        min-width: 0;
+    }
+
+    .path-item h3 {
+        font-size: 13px;
+    }
+
+    .path-item p {
+        line-height: 1.5;
+    }
+
+    .path-item > span {
+        margin-left: 48px;
+    }
+}
+
+
+/* Extra small screens */
+@media (max-width: 360px) {
+
+    .learn-welcome h1 {
+        font-size: 21px;
+    }
+
+    .learning-card,
+    .stat-card {
+        padding: 15px;
+    }
+
+    .path-item {
+        padding: 12px;
+        gap: 9px;
     }
 }

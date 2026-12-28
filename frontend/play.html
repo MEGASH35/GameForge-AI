@@ -7,160 +7,293 @@
 
     <title>Play Game | GameForge AI</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-        body {
-            background: #101426;
-            color: white;
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-        }
+    body {
+        background: #101426;
+        color: white;
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 20px 5%;
+        background: #191f38;
+    }
+
+    header h2 {
+        color: #00e5ff;
+        font-size: 23px;
+    }
+
+    button {
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        margin: 5px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        opacity: 0.85;
+        transform: translateY(-2px);
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .back-btn {
+        background: #303b5c;
+        color: white;
+    }
+
+    .restart-btn {
+        background: #00c8ff;
+        color: #101426;
+    }
+
+    .stop-btn {
+        background: #ff4757;
+        color: white;
+    }
+
+    main {
+        width: 100%;
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 20px;
+        text-align: center;
+    }
+
+    #game-title {
+        font-size: 32px;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    #game-description {
+        color: #b9c3df;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    #game-status {
+        margin: 15px;
+        color: #00e5ff;
+        font-size: 14px;
+        min-height: 20px;
+        overflow-wrap: anywhere;
+    }
+
+    #game-container {
+        width: 100%;
+        max-width: 800px;
+        aspect-ratio: 4 / 3;
+        height: auto;
+        margin: auto;
+        background: #15152b;
+        border: 2px solid #00d9ff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #game-container iframe {
+        width: 100%;
+        height: 100%;
+        display: block;
+        border: none;
+    }
+
+    .controls {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .instructions {
+        margin: 25px auto;
+        max-width: 800px;
+        padding: 20px;
+        background: #191f38;
+        border-radius: 10px;
+        text-align: left;
+    }
+
+    .instructions h3 {
+        color: #00e5ff;
+        margin-bottom: 10px;
+    }
+
+    .instructions p {
+        color: #c5cee5;
+        line-height: 1.8;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    footer {
+        color: #8994b4;
+        margin-top: 40px;
+        padding: 20px;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    /* TABLETS */
+    @media (max-width: 768px) {
 
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            background: #191f38;
+            padding: 16px 20px;
         }
 
         header h2 {
-            color: #00e5ff;
-        }
-
-        button {
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            margin: 5px;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            opacity: 0.85;
-            transform: translateY(-2px);
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .back-btn {
-            background: #303b5c;
-            color: white;
-        }
-
-        .restart-btn {
-            background: #00c8ff;
-            color: #101426;
-        }
-
-        .stop-btn {
-            background: #ff4757;
-            color: white;
+            font-size: 20px;
         }
 
         main {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 20px;
-            text-align: center;
+            margin: 25px auto;
+            padding: 15px;
         }
 
         #game-title {
-            font-size: 32px;
-            margin-bottom: 12px;
-        }
-
-        #game-description {
-            color: #b9c3df;
-            margin-bottom: 25px;
-            line-height: 1.6;
-        }
-
-        #game-status {
-            margin: 15px;
-            color: #00e5ff;
-            font-size: 14px;
-            min-height: 20px;
+            font-size: 28px;
         }
 
         #game-container {
             width: 100%;
-            max-width: 800px;
-            height: 600px;
-            margin: auto;
-            background: #15152b;
-            border: 2px solid #00d9ff;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        #game-container iframe {
-            width: 100%;
-            height: 100%;
-            display: block;
-            border: none;
-        }
-
-        .controls {
-            margin-top: 20px;
         }
 
         .instructions {
-            margin: 25px auto;
-            max-width: 800px;
-            padding: 20px;
-            background: #191f38;
-            border-radius: 10px;
-            text-align: left;
+            padding: 17px;
         }
+    }
 
-        .instructions h3 {
-            color: #00e5ff;
-            margin-bottom: 10px;
-        }
+    /* MOBILE PHONES */
+    @media (max-width: 600px) {
 
-        .instructions p {
-            color: #c5cee5;
-            line-height: 1.8;
-            white-space: pre-line;
-        }
-
-        footer {
-            color: #8994b4;
-            margin-top: 40px;
-            padding: 20px;
+        header {
+            padding: 14px;
+            flex-direction: column;
+            gap: 12px;
             text-align: center;
         }
 
-        @media (max-width: 600px) {
-            #game-container {
-                height: 400px;
-            }
-
-            #game-title {
-                font-size: 24px;
-            }
-
-            header {
-                padding: 15px;
-            }
-
-            main {
-                padding: 10px;
-            }
+        header h2 {
+            font-size: 19px;
         }
-    </style>
+
+        .back-btn {
+            width: 100%;
+            max-width: 220px;
+        }
+
+        main {
+            margin: 20px auto;
+            padding: 12px;
+        }
+
+        #game-title {
+            font-size: 24px;
+            line-height: 1.3;
+        }
+
+        #game-description {
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        #game-status {
+            font-size: 12px;
+            margin: 12px 0;
+        }
+
+        #game-container {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .controls {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .controls button {
+            width: 100%;
+            margin: 0;
+        }
+
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+        }
+
+        .instructions h3 {
+            font-size: 16px;
+        }
+
+        .instructions p {
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            margin-top: 25px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+    }
+
+    /* EXTRA SMALL PHONES */
+    @media (max-width: 360px) {
+
+        header h2 {
+            font-size: 17px;
+        }
+
+        main {
+            padding: 8px;
+        }
+
+        #game-title {
+            font-size: 21px;
+        }
+
+        #game-container {
+            border-width: 1px;
+        }
+
+        button {
+            padding: 11px 14px;
+            font-size: 12px;
+        }
+
+        .instructions {
+            padding: 12px;
+        }
+    }
+</style>
+
 </head>
 
 <body>
