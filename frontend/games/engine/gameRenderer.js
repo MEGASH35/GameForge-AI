@@ -6,7 +6,119 @@ class GameRenderer {
         this.isLoading = false;
         this.resizeObserver = null;
         this.container = null;
+
+        this.supabaseUrl =
+            "https://jxzvtvjxfypbqekzhtzw.supabase.co";
+
+        this.supabaseBucket = "generated-games";
     }
+
+
+    // =====================================
+    // GET AND VALIDATE GAME URL
+    // =====================================
+
+    getGameScriptUrl(gameConfig) {
+
+        if (!gameConfig) {
+            throw new Error("Generated game information is missing.");
+        }
+
+        let originalUrl =
+            gameConfig.scriptPath ||
+            gameConfig.gameUrl ||
+            gameConfig.game_url ||
+            null;
+
+        // Fallback using stored filename
+        if (!originalUrl && gameConfig.game_file) {
+
+            const fileName = gameConfig.game_file;
+
+            if (!/^game-[a-f0-9-]{36}\.js$/i.test(fileName)) {
+                throw new Error("Invalid generated game filename.");
+            }
+
+            originalUrl =
+                `${this.supabaseUrl}/storage/v1/object/public/` +
+                `${this.supabaseBucket}/${fileName}`;
+        }
+
+        if (!originalUrl || typeof originalUrl !== "string") {
+            throw new Error("Generated game URL is missing.");
+        }
+
+        let scriptUrl;
+
+        try {
+            scriptUrl = new URL(originalUrl);
+        } catch (error) {
+            throw new Error("Invalid generated game URL.");
+        }
+
+        const isLocal =
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1";
+
+        const backendUrl = isLocal
+            ? "http://localhost:5000"
+            : "https://gameforge-ai-oc08.onrender.com";
+
+        // Validate filename
+        const fileMatch = scriptUrl.pathname.match(
+            /game-[a-f0-9-]{36}\.js$/i
+        );
+
+        if (!fileMatch) {
+            throw new Error("Invalid generated JavaScript filename.");
+        }
+
+        const fileName = fileMatch[0];
+
+        // =====================================
+        // CONVERT OLD RENDER URL TO SUPABASE
+        // =====================================
+
+        if (
+            scriptUrl.origin === backendUrl &&
+            scriptUrl.pathname.startsWith("/generated-games/")
+        ) {
+
+            console.warn(
+                "Old Render URL detected. Converting to Supabase URL."
+            );
+
+            scriptUrl = new URL(
+                `/storage/v1/object/public/${this.supabaseBucket}/${fileName}`,
+                this.supabaseUrl
+            );
+        }
+
+        // =====================================
+        // VALIDATE STORAGE DOMAIN
+        // =====================================
+
+        const isSupabase =
+            scriptUrl.origin === this.supabaseUrl &&
+            scriptUrl.pathname.startsWith(
+                `/storage/v1/object/public/${this.supabaseBucket}/`
+            );
+
+        const isLocalStorage =
+            isLocal &&
+            scriptUrl.origin === backendUrl &&
+            scriptUrl.pathname.startsWith("/generated-games/");
+
+        if (!isSupabase && !isLocalStorage) {
+            throw new Error("Generated game URL is not an approved storage URL.");
+        }
+
+        console.log("Generated game storage:", scriptUrl.origin);
+        console.log("Final generated script URL:", scriptUrl.href);
+
+        return scriptUrl.href;
+    }
+
 
     // =====================================
     // LOAD GENERATED GAME
@@ -15,10 +127,6 @@ class GameRenderer {
     async loadGame(gameConfig) {
 
         try {
-
-            if (!gameConfig || !gameConfig.scriptPath) {
-                throw new Error("Generated game information is missing.");
-            }
 
             if (
                 window.location.protocol !== "http:" &&
@@ -41,47 +149,14 @@ class GameRenderer {
             this.container = container;
             this.isLoading = true;
 
-            // =====================================
-            // SELECT BACKEND AUTOMATICALLY
-            // =====================================
+            const scriptUrl =
+                this.getGameScriptUrl(gameConfig);
 
-            const isLocal =
-                window.location.hostname === "localhost" ||
-                window.location.hostname === "127.0.0.1";
-
-            const BACKEND_URL = isLocal
-                ? "http://localhost:5000"
-                : "https://gameforge-ai-oc08.onrender.com";
-
-            // =====================================
-            // VALIDATE GENERATED GAME PATH
-            // =====================================
-
-            const scriptPath = new URL(
-                gameConfig.scriptPath,
-                BACKEND_URL
-            ).pathname;
-
-            if (
-                !/^\/generated-games\/game-[a-f0-9-]{36}\.js$/i.test(
-                    scriptPath
-                )
-            ) {
-                throw new Error(
-                    "Invalid generated game file path."
-                );
-            }
-
-            const scriptUrl = new URL(
-                scriptPath,
-                BACKEND_URL
-            );
-
-            console.log("Backend URL:", BACKEND_URL);
-            console.log(
-                "Generated script URL:",
-                scriptUrl.href
-            );
+            console.log("=================================");
+            console.log("GAMEFORGE AI SANDBOX");
+            console.log("Loading generated game...");
+            console.log("Generated script URL:", scriptUrl);
+            console.log("=================================");
 
             // =====================================
             // CREATE SANDBOX URL
@@ -94,7 +169,7 @@ class GameRenderer {
 
             sandboxUrl.searchParams.set(
                 "script",
-                scriptUrl.href
+                scriptUrl
             );
 
             sandboxUrl.searchParams.set(
@@ -113,7 +188,9 @@ class GameRenderer {
             iframe.id = "generated-game-frame";
 
             iframe.title =
-                gameConfig.title || "AI Generated Game";
+                gameConfig.title ||
+                gameConfig.game_name ||
+                "AI Generated Game";
 
             iframe.setAttribute("sandbox", "allow-scripts");
             iframe.setAttribute("tabindex", "0");
@@ -124,8 +201,8 @@ class GameRenderer {
                 "fullscreen; autoplay"
             );
 
-            // Responsive iframe styles
             Object.assign(iframe.style, {
+
                 width: "100%",
                 height: "100%",
                 minWidth: "0",
@@ -137,6 +214,7 @@ class GameRenderer {
                 touchAction: "none",
                 pointerEvents: "auto",
                 overflow: "hidden"
+
             });
 
             // =====================================
@@ -156,6 +234,7 @@ class GameRenderer {
                 iframe.focus();
 
                 this.resizeGame();
+
             });
 
             // =====================================
@@ -252,10 +331,6 @@ class GameRenderer {
             height
         );
 
-        // Notify sandbox about container dimensions.
-        // This message is informational; sandbox must
-        // implement its own resize listener to use it.
-
         try {
 
             this.iframe.contentWindow.postMessage(
@@ -349,9 +424,7 @@ class GameRenderer {
             container.innerHTML = "";
         }
 
-        console.log(
-            "GameRenderer destroyed."
-        );
+        console.log("GameRenderer destroyed.");
     }
 
 }
@@ -363,6 +436,4 @@ class GameRenderer {
 
 window.GameRenderer = GameRenderer;
 
-console.log(
-    "GameRenderer loaded successfully."
-);
+console.log("GameRenderer loaded successfully.");
